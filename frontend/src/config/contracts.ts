@@ -1,10 +1,26 @@
+const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
+
+function isConfiguredAddress(value: string | undefined): value is `0x${string}` {
+  return Boolean(
+    value
+      && /^0x[a-fA-F0-9]{40}$/.test(value)
+      && value.toLowerCase() !== ZERO_ADDRESS
+  );
+}
+
 export const CONTRACTS = {
   stableVault: import.meta.env.VITE_STABLE_VAULT_ADDRESS as `0x${string}` | undefined,
   oracleHub: import.meta.env.VITE_ORACLE_HUB_ADDRESS as `0x${string}` | undefined,
   stbToken: import.meta.env.VITE_STB_TOKEN_ADDRESS as `0x${string}` | undefined,
   weth: import.meta.env.VITE_WETH_ADDRESS as `0x${string}` | undefined,
-  backendBaseUrl: (import.meta.env.VITE_BACKEND_URL as string | undefined) ?? "http://localhost:8080"
+  backendBaseUrl: (import.meta.env.VITE_BACKEND_URL as string | undefined) ?? "http://localhost:8081"
 }
+
+export const CONTRACTS_READY =
+  isConfiguredAddress(CONTRACTS.stableVault)
+  && isConfiguredAddress(CONTRACTS.oracleHub)
+  && isConfiguredAddress(CONTRACTS.stbToken)
+  && isConfiguredAddress(CONTRACTS.weth);
 
 export const STABLE_VAULT_ABI = [
   {
@@ -126,4 +142,3 @@ export const ORACLE_HUB_ABI = [
     ]
   }
 ] as const
-

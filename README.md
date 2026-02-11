@@ -50,6 +50,54 @@ forge script script/DeploySepolia.s.sol:DeploySepolia \
 
 Save deployed addresses for backend/frontend envs.
 
+## 1.5) Local Chain Quickstart (for team demo/dev)
+
+If your teammate switched to local chain, use this path.
+
+1) Start local node (`anvil`) on `http://127.0.0.1:8545`.
+
+2) Deploy local stack (with mock Chainlink + mock WETH):
+
+```bash
+cd contracts
+forge script script/DeployLocal.s.sol:DeployLocal \
+  --rpc-url http://127.0.0.1:8545 \
+  --broadcast
+```
+
+3) Copy printed addresses into `frontend/.env` and `backend/.env`.
+
+Keeper notes on local chain:
+- `KEEPER_PRIVATE_KEY` should be one Anvil account private key.
+- If backend wallet address != deploy owner, set `KEEPER_ADDRESS` in deploy env before running deployment script.
+
+Frontend local env example:
+
+```bash
+VITE_CHAIN_MODE=local
+VITE_RPC_URL=http://127.0.0.1:8545
+VITE_STABLE_VAULT_ADDRESS=0x...
+VITE_ORACLE_HUB_ADDRESS=0x...
+VITE_STB_TOKEN_ADDRESS=0x...
+VITE_WETH_ADDRESS=0x...
+VITE_BACKEND_URL=http://localhost:8081
+```
+
+Backend local env example:
+
+```bash
+PORT=8081
+DATABASE_URL="file:./dev.db"
+RPC_URL="http://127.0.0.1:8545"
+CHAIN_ID=31337
+START_BLOCK=0
+STABLE_VAULT_ADDRESS="0x..."
+ORACLE_HUB_ADDRESS="0x..."
+TWAP_ORACLE_ADDRESS="0x..."
+STB_TOKEN_ADDRESS="0x..."
+KEEPER_PRIVATE_KEY="0x..."
+```
+
 ## 2) Backend Setup
 
 ```bash
@@ -79,11 +127,13 @@ Keeper env (optional tuning):
 Create `frontend/.env`:
 
 ```bash
+VITE_CHAIN_MODE=sepolia
+VITE_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
 VITE_STABLE_VAULT_ADDRESS=0x...
 VITE_ORACLE_HUB_ADDRESS=0x...
 VITE_STB_TOKEN_ADDRESS=0x...
 VITE_WETH_ADDRESS=0x...
-VITE_BACKEND_URL=http://localhost:8080
+VITE_BACKEND_URL=http://localhost:8081
 ```
 
 Run:

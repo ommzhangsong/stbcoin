@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { formatUnits, parseUnits } from 'viem'
 import { useAccount, usePublicClient, useWalletClient } from 'wagmi'
 
-import { CONTRACTS, ERC20_ABI, ORACLE_HUB_ABI, STABLE_VAULT_ABI } from '../config/contracts'
+import { CONTRACTS, CONTRACTS_READY, ERC20_ABI, ORACLE_HUB_ABI, STABLE_VAULT_ABI } from '../config/contracts'
 
 type ActionType = 'deposit' | 'mint' | 'repay' | 'withdraw' | 'liquidate'
 
@@ -62,10 +62,7 @@ export function ContractProvider({ children }: { children: ReactNode }) {
     const [protocolMetrics, setProtocolMetrics] = useState<ProtocolMetrics | null>(null)
     const [backendHealthy, setBackendHealthy] = useState(false)
 
-    const contractsReady = useMemo(
-        () => Boolean(CONTRACTS.stableVault && CONTRACTS.oracleHub && CONTRACTS.stbToken && CONTRACTS.weth),
-        []
-    )
+    const contractsReady = useMemo(() => CONTRACTS_READY, [])
     const mcrPercent = 150
 
     const isOwner = useMemo(() => {
@@ -320,4 +317,3 @@ export const useContract = () => {
     if (!context) throw new Error('useContract must be used within a ContractProvider')
     return context
 }
-

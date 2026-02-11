@@ -1,11 +1,17 @@
 import { http, createConfig } from 'wagmi'
-import { sepolia } from 'wagmi/chains'
+import { foundry, sepolia } from 'wagmi/chains'
 import { injected } from 'wagmi/connectors'
 
+const chainMode = (import.meta.env.VITE_CHAIN_MODE || 'sepolia').toLowerCase()
+const activeChain = chainMode === 'local' ? foundry : sepolia
+const defaultRpcUrl = chainMode === 'local'
+  ? 'http://127.0.0.1:8545'
+  : 'https://ethereum-sepolia-rpc.publicnode.com'
+
 export const config = createConfig({
-  chains: [sepolia],
+  chains: [activeChain],
   connectors: [injected()],
   transports: {
-    [sepolia.id]: http(import.meta.env.VITE_RPC_URL || 'https://ethereum-sepolia-rpc.publicnode.com'),
+    [activeChain.id]: http(import.meta.env.VITE_RPC_URL || defaultRpcUrl),
   },
 })
